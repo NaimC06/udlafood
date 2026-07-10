@@ -1,0 +1,79 @@
+services:
+  users_db:
+    image: postgres:16
+    container_name: udlafood_users_db
+    restart: always
+    environment:
+      POSTGRES_USER: udla
+      POSTGRES_PASSWORD: udla
+      POSTGRES_DB: users_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - users_data:/var/lib/postgresql/data
+
+  products_db:
+    image: postgres:16
+    container_name: udlafood_products_db
+    restart: always
+    environment:
+      POSTGRES_USER: udla
+      POSTGRES_PASSWORD: udla
+      POSTGRES_DB: products_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - products_data:/var/lib/postgresql/data
+
+  orders_db:
+    image: postgres:16
+    container_name: udlafood_orders_db
+    restart: always
+    environment:
+      POSTGRES_USER: udla
+      POSTGRES_PASSWORD: udla
+      POSTGRES_DB: orders_db
+    ports:
+      - "5435:5432"
+    volumes:
+      - orders_data:/var/lib/postgresql/data
+
+  notifications_db:
+    image: postgres:16
+    container_name: udlafood_notifications_db
+    restart: always
+    environment:
+      POSTGRES_USER: udla
+      POSTGRES_PASSWORD: udla
+      POSTGRES_DB: notifications_db
+    ports:
+      - "5436:5432"
+    volumes:
+      - notifications_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: udlafood_redis
+    restart: always
+    ports:
+      - "6379:6379"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: udlafood_rabbitmq
+    restart: always
+    environment:
+      RABBITMQ_DEFAULT_USER: udla
+      RABBITMQ_DEFAULT_PASS: udla
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+volumes:
+  users_data:
+  products_data:
+  orders_data:
+  notifications_data:
+  rabbitmq_data:

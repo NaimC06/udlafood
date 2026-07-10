@@ -1,0 +1,296 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "UDLAFood API",
+    "version": "1.0.0",
+    "description": "API Gateway REST para el ecosistema UDLAFood con microservicios, RabbitMQ, Lambda Worker, Swagger y Gemini AI"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Verificar estado del API Gateway",
+        "tags": ["Health"],
+        "responses": {
+          "200": {
+            "description": "API Gateway activo"
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "summary": "Login de usuario",
+        "tags": ["Auth"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "username": "admin",
+                "password": "admin"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login correcto"
+          },
+          "401": {
+            "description": "Credenciales incorrectas"
+          }
+        }
+      }
+    },
+    "/api/products": {
+      "get": {
+        "summary": "Listar productos/postres",
+        "tags": ["Products"],
+        "responses": {
+          "200": {
+            "description": "Lista de productos"
+          }
+        }
+      },
+      "post": {
+        "summary": "Crear producto",
+        "tags": ["Products"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "name": "Dona glaseada",
+                "description": "Dona dulce con glaseado",
+                "price": 1.5,
+                "emoji": "🍩",
+                "stock": 25
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Producto creado"
+          }
+        }
+      }
+    },
+    "/api/products/{id}": {
+      "put": {
+        "summary": "Actualizar producto",
+        "tags": ["Products"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "name": "Brownie de chocolate",
+                "description": "Postre intenso con chocolate",
+                "price": 2.5,
+                "emoji": "🍫",
+                "stock": 20,
+                "available": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Producto actualizado"
+          }
+        }
+      }
+    },
+    "/api/products/{id}/status": {
+      "patch": {
+        "summary": "Activar o desactivar producto",
+        "tags": ["Products"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "available": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Estado de producto actualizado"
+          }
+        }
+      }
+    },
+    "/api/orders": {
+      "get": {
+        "summary": "Listar pedidos",
+        "tags": ["Orders"],
+        "responses": {
+          "200": {
+            "description": "Lista de pedidos"
+          }
+        }
+      },
+      "post": {
+        "summary": "Crear pedido",
+        "tags": ["Orders"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "client_name": "cliente",
+                "total": 8.75
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pedido creado y evento order.created publicado en RabbitMQ"
+          }
+        }
+      }
+    },
+    "/api/orders/{id}": {
+      "get": {
+        "summary": "Consultar pedido por ID",
+        "tags": ["Orders"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pedido encontrado"
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/status": {
+      "patch": {
+        "summary": "Actualizar estado del pedido",
+        "tags": ["Orders"],
+        "description": "Cuando el estado cambia a LISTO, se publica el evento order.ready en RabbitMQ y el Worker tipo Lambda genera una notificación.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "status": "LISTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Estado actualizado"
+          }
+        }
+      }
+    },
+    "/api/notifications/{username}": {
+      "get": {
+        "summary": "Listar notificaciones del cliente",
+        "tags": ["Notifications"],
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "cliente"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de notificaciones"
+          }
+        }
+      }
+    },
+    "/api/ai/recommend-dessert": {
+      "post": {
+        "summary": "Recomendar postre con Gemini AI",
+        "tags": ["Gemini AI"],
+        "description": "El cliente escribe sus gustos y Gemini recomienda un postre disponible del catálogo.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "message": "Quiero algo fresco y con frutas"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recomendación generada por IA"
+          }
+        }
+      }
+    },
+    "/api/ai/admin-summary": {
+      "post": {
+        "summary": "Generar resumen administrativo con Gemini AI",
+        "tags": ["Gemini AI"],
+        "description": "Gemini analiza pedidos, estados, ventas e inventario para generar un resumen para el administrador.",
+        "responses": {
+          "200": {
+            "description": "Resumen administrativo generado"
+          }
+        }
+      }
+    }
+  }
+}
