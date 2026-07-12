@@ -15,35 +15,11 @@ const db = createPool("USERS");
 const SALT_ROUNDS = 10;
 
 /*
-  Usuarios de prueba para la demo académica:
-
-  ADMIN:
-  - Usuario: admin
-  - Contraseña: admin123
-
-  CLIENTES:
-  - Usuario: cliente
-  - Contraseña: cliente123
-
-  - Usuario: A001
-  - Contraseña: A001123
-
-  - Usuario: A002
-  - Contraseña: A002123
-
-  - Usuario: A003
-  - Contraseña: A003123
-
-  - Usuario: A004
-  - Contraseña: A004123
-
-  - Usuario: A005
-  - Contraseña: A005123
-
-  Nota:
-  Estas credenciales son solo para pruebas académicas.
-  En la base de datos las contraseñas NO se guardan en texto plano.
-  Se guardan encriptadas usando bcrypt.
+  Seguridad:
+  - Las credenciales NO se escriben directamente en el código.
+  - Los usuarios de prueba se cargan desde variables de entorno.
+  - El archivo .env no debe subirse a GitHub.
+  - Las contraseñas se guardan en la base de datos como hash bcrypt.
 */
 
 async function hashPassword(password) {
@@ -54,7 +30,33 @@ async function comparePassword(password, hashedPassword) {
   return await bcrypt.compare(password, hashedPassword);
 }
 
+function getSeedUsersFromEnv() {
+  if (!process.env.SEED_USERS_JSON) {
+    console.log("[Users Service] No se encontraron usuarios semilla en variables de entorno");
+    return [];
+  }
+
+  try {
+    const users = JSON.parse(process.env.SEED_USERS_JSON);
+
+    if (!Array.isArray(users)) {
+      console.log("[Users Service] SEED_USERS_JSON debe ser un arreglo");
+      return [];
+    }
+
+    return users;
+  } catch (error) {
+    console.error("[Users Service] Error leyendo SEED_USERS_JSON:", error.message);
+    return [];
+  }
+}
+
 async function createOrUpdateUser(username, password, role, name, email) {
+  if (!username || !password || !role) {
+    console.log("[Users Service] Usuario semilla incompleto, no se creó");
+    return;
+  }
+
   const existingUser = await db.query(
     "SELECT id FROM users WHERE username=$1",
     [username]
@@ -67,20 +69,20 @@ async function createOrUpdateUser(username, password, role, name, email) {
       `UPDATE users
        SET password=$1, role=$2, name=$3, email=$4
        WHERE username=$5`,
-      [hashedPassword, role, name, email, username]
+      [hashedPassword, role, name || null, email || null, username]
     );
 
-    console.log(`[Users Service] Usuario actualizado con contraseña segura: ${username}`);
+    console.log(`[Users Service] Usuario actualizado de forma segura: ${username}`);
     return;
   }
 
   await db.query(
     `INSERT INTO users (username, password, role, name, email)
      VALUES ($1, $2, $3, $4, $5)`,
-    [username, hashedPassword, role, name, email]
+    [username, hashedPassword, role, name || null, email || null]
   );
 
-  console.log(`[Users Service] Usuario creado con contraseña segura: ${username}`);
+  console.log(`[Users Service] Usuario creado de forma segura: ${username}`);
 }
 
 async function migratePlainTextPasswords() {
@@ -129,61 +131,17 @@ async function initUsersTable() {
 
   await migratePlainTextPasswords();
 
-  await createOrUpdateUser(
-    process.env.ADMIN_USERNAME || "admin",
-    process.env.ADMIN_PASSWORD || "admin123",
-    "ADMIN",
-    "Administrador UDLAFood",
-    "admin@udla.edu.ec"
-  );
+  const seedUsers = getSeedUsersFromEnv();
 
-  await createOrUpdateUser(
-    process.env.CLIENT_USERNAME || "cliente",
-    process.env.CLIENT_PASSWORD || "cliente123",
-    "CLIENTE",
-    "Cliente UDLAFood",
-    "cliente@udla.edu.ec"
-  );
-
-  await createOrUpdateUser(
-    process.env.A001_USERNAME || "A001",
-    process.env.A001_PASSWORD || "A001123",
-    "CLIENTE",
-    "Cliente A001",
-    "a001@udla.edu.ec"
-  );
-
-  await createOrUpdateUser(
-    process.env.A002_USERNAME || "A002",
-    process.env.A002_PASSWORD || "A002123",
-    "CLIENTE",
-    "Cliente A002",
-    "a002@udla.edu.ec"
-  );
-
-  await createOrUpdateUser(
-    process.env.A003_USERNAME || "A003",
-    process.env.A003_PASSWORD || "A003123",
-    "CLIENTE",
-    "Cliente A003",
-    "a003@udla.edu.ec"
-  );
-
-  await createOrUpdateUser(
-    process.env.A004_USERNAME || "A004",
-    process.env.A004_PASSWORD || "A004123",
-    "CLIENTE",
-    "Cliente A004",
-    "a004@udla.edu.ec"
-  );
-
-  await createOrUpdateUser(
-    process.env.A005_USERNAME || "A005",
-    process.env.A005_PASSWORD || "A005123",
-    "CLIENTE",
-    "Cliente A005",
-    "a005@udla.edu.ec"
-  );
+  for (const user of seedUsers) {
+    await createOrUpdateUser(
+      user.username,
+      user.password,
+      user.role,
+      user.name,
+      user.email
+    );
+  }
 
   console.log("[Users Service] Tabla users lista con contraseñas encriptadas");
 }
@@ -266,7 +224,7 @@ app.get("/health", (req, res) => {
   res.json({
     service: "users-service",
     status: "OK",
-    security: "Passwords encrypted with bcrypt"
+    security: "Passwords encrypted with bcrypt and credentials loaded from environment variables"
   });
 });
 

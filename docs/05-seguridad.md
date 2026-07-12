@@ -4,7 +4,7 @@ Este documento describe las medidas de seguridad aplicadas en UDLAFood, especial
 
 ## Objetivo de seguridad
 
-El objetivo principal es evitar que las credenciales y datos sensibles queden expuestos directamente en el código o en las respuestas de las APIs.
+El objetivo principal es evitar que las credenciales y datos sensibles queden expuestos directamente en el código fuente, en GitHub o en las respuestas de las APIs.
 
 UDLAFood implementa seguridad básica académica, suficiente para demostrar buenas prácticas iniciales dentro de una arquitectura de microservicios.
 
