@@ -1,16 +1,44 @@
-# React + Vite
+# UDLAFood
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+UDLAFood es un sistema web académico para la gestión de pedidos de postres en un entorno universitario. El proyecto aplica principios de Arquitectura de Software mediante microservicios, API Gateway, mensajería con RabbitMQ, Docker, base de datos PostgreSQL, frontend en React, pagos simulados, sistema de recompensas, integración con IA y una función serverless con Azure Functions.
 
-Currently, two official plugins are available:
+## Objetivo del proyecto
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Diseñar e implementar una plataforma modular, mantenible y escalable que permita a estudiantes y administradores gestionar pedidos dentro de una cafetería universitaria.
 
-## React Compiler
+El sistema permite:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Iniciar sesión como cliente o administrador.
+- Visualizar productos disponibles.
+- Crear pedidos de postres.
+- Validar y descontar stock automáticamente.
+- Simular pagos con tarjeta o efectivo.
+- Usar una ruleta diaria de recompensas.
+- Generar y aplicar cupones.
+- Enviar notificaciones mediante eventos.
+- Consultar resúmenes administrativos con IA.
+- Integrar una Azure Function como componente serverless.
 
-## Expanding the Oxlint configuration
+## Arquitectura general
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+El sistema está construido bajo una arquitectura basada en microservicios. El frontend no se comunica directamente con cada servicio, sino que todas las peticiones pasan por un API Gateway.
+
+```txt
+Frontend React
+      |
+      v
+API Gateway
+      |
+      |---------------- Users Service
+      |---------------- Products Service
+      |---------------- Orders Service
+      |---------------- Payments Service
+      |---------------- Rewards Service
+      |---------------- Notifications Service
+      |---------------- Azure Function
+      |
+      v
+RabbitMQ + Worker
+      |
+      v
+PostgreSQL / Servicios de datos

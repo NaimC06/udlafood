@@ -5,7 +5,8 @@
   "main": "src/api-gateway/gateway.js",
   "scripts": {
     "start": "npm run dev",
-    "dev": "concurrently \"npm run gateway\" \"npm run products\" \"npm run orders\" \"npm run notifications\" \"npm run worker\" \"npm run payments\" \"npm run rewards\"",
+    "dev": "concurrently \"npm run users\" \"npm run gateway\" \"npm run products\" \"npm run orders\" \"npm run notifications\" \"npm run worker\" \"npm run payments\" \"npm run rewards\"",
+    "users": "node src/services/users-service.js",
     "gateway": "node src/api-gateway/gateway.js",
     "products": "node src/services/products-service.js",
     "orders": "node src/services/orders-service.js",
@@ -17,6 +18,7 @@
   "dependencies": {
     "amqplib": "^0.10.4",
     "axios": "^1.7.9",
+    "bcryptjs": "^3.0.3",
     "concurrently": "^8.2.2",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",

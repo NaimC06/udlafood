@@ -1,24 +1,43 @@
+# Dependencias
+node_modules/
+**/node_modules/
+
+# Variables de entorno y secretos
+.env
+*.env
+backend/.env
+frontend/.env
+azure-functions/udlafood-functions/local.settings.json
+local.settings.json
+
+# Builds
+dist/
+build/
+**/dist/
+**/build/
+
+# Azure local
+.azure/
+.funcignore
+
 # Logs
-logs
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
+# Sistema operativo
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Coverage / testing
+coverage/
+
+# Archivos temporales
+*.tmp
+*.temp
